@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MewBot Cloud Control</title>
+<style>
+:root{--bg:#0b0f14;--card:#131a22;--acc:#00e0ff;--txt:#e6f1ff;--mut:#91a3b0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:ui-sans-serif,system-ui}
+.wrap{max-width:820px;margin:24px auto;padding:0 16px}
+.card{background:var(--card);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.35);padding:18px;border:1px solid rgba(255,255,255,.06)}
+h1{margin:8px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mode{padding:12px;border-radius:12px;background:#0f151c;border:1px solid rgba(255,255,255,.06)}
+label{display:block;margin-bottom:6px;color:#cfe7ff}
+input,button{border-radius:12px;border:1px solid rgba(255,255,255,.08);padding:12px;background:#0f151c;color:var(--txt)}
+button{background:linear-gradient(90deg,var(--acc),#9a6cff);border:none;color:#001017;font-weight:700;cursor:pointer}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.mut{color:var(--mut);font-size:12px;margin-top:6px}
+.toast{position:fixed;right:16px;bottom:16px;background:#0f151c;border:1px solid rgba(255,255,255,.08);padding:10px 12px;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="pill">MewBot Cloud</div>
+    <h1>Cloud Control</h1>
+
+    <div class="grid">
+      <div class="mode">
+        <label>Pilih Mode</label>
+        <div class="btns">
+          <button onclick="hit('/api/setMode?m=auto')">AUTO</button>
+          <button onclick="hit('/api/setMode?m=eyes')">EYES ONLY</button>
+          <button onclick="hit('/api/setMode?m=clock')">CLOCK ONLY</button>
+        </div>
+        <div class="mut">Tidak perlu satu jaringan; via Adafruit IO.</div>
+      </div>
+
+      <div class="mode">
+        <label>Set Alarm</label>
+        <div class="row">
+          <input id="h" type="number" min="0" max="23" placeholder="Jam">
+          <input id="m" type="number" min="0" max="59" placeholder="Menit">
+          <button onclick="setAlarm()">Set</button>
+        </div>
+      </div>
+
+      <div class="mode">
+        <label>Kirim Pesan</label>
+        <div class="row">
+          <input id="msg" type="text" placeholder="Teks pesan">
+          <button onclick="sendMsg()">Kirim</button>
+        </div>
+        <div class="mut">Tampil fullscreen 5 detik.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" style="display:none"></div>
+<script>
+async function hit(url){
+  const r = await fetch(url);
+  const t = await r.text();
+  toast(t);
+}
+async function setAlarm(){
+  const h = document.getElementById('h').value;
+  const m = document.getElementById('m').value;
+  if(h===''||m===''){ toast('Lengkapi jam & menit'); return; }
+  await hit(`/api/setAlarm?hour=${encodeURIComponent(h)}&minute=${encodeURIComponent(m)}`);
+}
+async function sendMsg(){
+  const v = document.getElementById('msg').value;
+  if(!v){ toast('Isi pesan'); return; }
+  await hit(`/api/sendMessage?msg=${encodeURIComponent(v)}`);
+}
+function toast(t){
+  const el = document.getElementById('toast');
+  el.textContent = t;
+  el.style.display='block';
+  setTimeout(()=> el.style.display='none', 2000);
+}
+</script>
+</body>
+</html>
